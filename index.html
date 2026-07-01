@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OPD: Alat Berfikir Cemerlang (ABC)</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            /* Aesthetic Soft Education Palette */
+            --bg-color: #fdfcfb;
+            --text-color: #4a4a4a;
+            --primary: #a8d5e2; /* Pastel Blue */
+            --secondary: #b5c99a; /* Sage Green */
+            --accent1: #d4c4fb; /* Lavender */
+            --accent2: #f2e3d5; /* Soft Beige */
+            --glass-bg: rgba(255, 255, 255, 0.85);
+            --glass-border: rgba(255, 255, 255, 0.5);
+            --card-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+            --nav-bg: rgba(255, 255, 255, 0.9);
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #121212;
+            --text-color: #e0e0e0;
+            --primary: #3d6e7d;
+            --secondary: #4a5c38;
+            --accent1: #6a5796;
+            --accent2: #7a6a5d;
+            --glass-bg: rgba(30, 30, 30, 0.85);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --card-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+            --nav-bg: rgba(18, 18, 18, 0.9);
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color 0.5s ease, color 0.5s ease;
+            scroll-behavior: smooth;
+        }
+
+        /* Loading Screen */
+        #loader {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg-color);
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            transition: opacity 0.5s ease;
+        }
+        .spinner-border { color: var(--primary); width: 4rem; height: 4rem; }
+
+        /* Navbar & Progress */
+        .navbar {
+            background-color: var(--nav-bg);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--glass-border);
+        }
+        #progress-container {
+            width: 100%;
+            height: 4px;
+            background: transparent;
+            position: fixed;
+            top: 56px; /* Below navbar */
+            z-index: 1030;
+        }
+        #progress-bar {
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary), var(--accent1));
+            width: 0%;
+        }
+
+        /* Glassmorphism Cards */
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            box-shadow: var(--card-shadow);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .glass-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px 0 rgba(31, 38, 135, 0.15);
+        }
+
+        /* Buttons */
+        .btn-custom {
+            background-color: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: 50px;
+            padding: 10px 25px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .btn-custom:hover {
+            background-color: var(--accent1);
+            color: #fff;
+            transform: scale(1.05);
+        }
+        .btn-outline-custom {
+            border: 2px solid var(--secondary);
+            color: var(--text-color);
+            border-radius: 50px;
+            padding: 10px 25px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        .btn-outline-custom:hover {
+            background-color: var(--secondary);
+            color: #fff;
+        }
+
+        /* Content Sections */
+        .page-section { display: none; animation: fadeIn 0.8s; padding-top: 80px; min-height: 80vh; }
+        .active-section { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Typography & Icons */
+        .icon-large { font-size: 3rem; color: var(--secondary); margin-bottom: 1rem; }
+        .text-gradient {
+            background: linear-gradient(45deg, var(--primary), var(--accent1));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Evaluation Table */
+        .table { color: var(--text-color); }
+        .table-bordered { border-color: var(--glass-border); }
+
+        /* Print Specifics */
+        @media print {
+            .navbar, .btn, footer, #progress-container { display: none !important; }
+            body { background: #fff; color: #000; }
+            .glass-card { box-shadow: none; border: 1px solid #ccc; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loader">
+        <div class="spinner-border" role="status"></div>
+        <h4 class="mt-3 text-gradient">Memuatkan Modul OPD...</h4>
+    </div>
+
+    <nav class="navbar navbar-expand-lg fixed-top shadow-sm">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="#" onclick="navigate('home', 'Utama')">OPD : ABC</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="navigate('home', 'Utama')">Laman Utama</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="navigate('swot', 'ABC 1: SWOT')">SWOT</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="navigate('pmi', 'ABC 2: PMI')">PMI</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="navigate('pal', 'ABC 3: PAL')">PAL</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="navigate('smb', 'ABC 4: SMB')">SMB</a></li>
+                </ul>
+                <div class="d-flex align-items-center">
+                    <button class="btn btn-sm btn-outline-secondary me-3" onclick="toggleTheme()"><i class="fas fa-moon" id="theme-icon"></i></button>
+                </div>
+            </div>
+        </div>
+    </nav>
+    <div id="progress-container"><div id="progress-bar"></div></div>
+
+    <div class="container mt-4 mb-5">
+        
+        <nav aria-label="breadcrumb" style="padding-top: 20px;">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="#" onclick="navigate('home', 'Utama')"><i class="fas fa-home"></i> OPD</a></li>
+                <li class="breadcrumb-item active" id="breadcrumb-current" aria-current="page">Laman Utama</li>
+            </ol>
+        </nav>
+
+        <section id="home" class="page-section active-section">
+            <div class="text-center mb-5">
+                <h1 class="display-4 fw-bold text-gradient">Objek Pembelajaran Digital (OPD)</h1>
+                <h3 class="text-muted">Alat Berfikir Cemerlang (ABC)</h3>
+                <p class="lead mt-4 mx-auto" style="max-width: 800px;">
+                    OPD merujuk kepada bahan digital interaktif yang dibina untuk menyokong proses pengajaran dan pembelajaran. 
+                    Laman web ini memfokuskan penggunaan <strong>Alat Berfikir Cemerlang (ABC)</strong> bagi meningkatkan Kemahiran Berfikir Aras Tinggi (KBAT) dalam kalangan pelajar.
+                </p>
+            </div>
+
+            <div class="row g-4 text-center">
+                <div class="col-md-6 col-lg-3">
+                    <div class="glass-card h-100">
+                        <i class="fas fa-chess-board icon-large"></i>
+                        <h4 class="fw-bold">ABC 1: SWOT</h4>
+                        <p class="small">Kekuatan, Kelemahan, Peluang, Ancaman.</p>
+                        <button class="btn btn-custom w-100 mt-3" onclick="navigate('swot', 'ABC 1: SWOT')">Teroka <i class="fas fa-arrow-right"></i></button>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="glass-card h-100" style="background-color: rgba(181, 201, 154, 0.1);">
+                        <i class="fas fa-balance-scale icon-large" style="color: var(--primary);"></i>
+                        <h4 class="fw-bold">ABC 2: PMI</h4>
+                        <p class="small">Plus, Minus, Interesting (Tambah, Tolak, Menarik).</p>
+                        <button class="btn btn-custom w-100 mt-3" onclick="navigate('pmi', 'ABC 2: PMI')">Teroka <i class="fas fa-arrow-right"></i></button>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="glass-card h-100" style="background-color: rgba(212, 196, 251, 0.1);">
+                        <i class="fas fa-project-diagram icon-large" style="color: #9b72e6;"></i>
+                        <h4 class="fw-bold">ABC 3: PAL</h4>
+                        <p class="small">Punca, Akibat, Langkah (Penyelesaian Masalah).</p>
+                        <button class="btn btn-custom w-100 mt-3" onclick="navigate('pal', 'ABC 3: PAL')">Teroka <i class="fas fa-arrow-right"></i></button>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="glass-card h-100" style="background-color: rgba(242, 227, 213, 0.2);">
+                        <i class="fas fa-mountain icon-large" style="color: #d19a66;"></i>
+                        <h4 class="fw-bold">ABC 4: SMB</h4>
+                        <p class="small">Soalan Mendaki Bukit (Taksonomi Bloom).</p>
+                        <button class="btn btn-custom w-100 mt-3" onclick="navigate('smb', 'ABC 4: SMB')">Teroka <i class="fas fa-arrow-right"></i></button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="swot" class="page-section">
+            <div class="glass-card">
+                <h2 class="fw-bold text-gradient mb-4"><i class="fas fa-chess-board"></i> ABC 1 : Analisis SWOT</h2>
+                <p><strong>SWOT</strong> adalah teknik perancangan strategik yang digunakan untuk mengenal pasti:</p>
+                <div class="row mt-4">
+                    <div class="col-md-3 text-center mb-3">
+                        <div class="p-3 border rounded shadow-sm" style="background: rgba(168, 213, 226, 0.2);">
+                            <h5 class="fw-bold">Strengths (Kekuatan)</h5>
+                            <p class="small">Kelebihan dalaman yang dimiliki.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 text-center mb-3">
+                        <div class="p-3 border rounded shadow-sm" style="background: rgba(255, 182, 193, 0.2);">
+                            <h5 class="fw-bold">Weaknesses (Kelemahan)</h5>
+                            <p class="small">Kekurangan dalaman yang perlu dibaiki.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 text-center mb-3">
+                        <div class="p-3 border rounded shadow-sm" style="background: rgba(181, 201, 154, 0.2);">
+                            <h5 class="fw-bold">Opportunities (Peluang)</h5>
+                            <p class="small">Faktor luaran yang boleh dimanfaatkan.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 text-center mb-3">
+                        <div class="p-3 border rounded shadow-sm" style="background: rgba(212, 196, 251, 0.2);">
+                            <h5 class="fw-bold">Threats (Ancaman)</h5>
+                            <p class="small">Cabaran luaran yang boleh mengganggu.</p>
+                        </div>
+                    </div>
+                </div>
+                <h5 class="mt-4">Kelebihan Penggunaan SWOT dalam Pendidikan</h5>
+                <ul>
+                    <li>Membantu guru dan murid mengenal pasti potensi diri.</li>
+                    <li>Merangka strategi pemulihan dan pengayaan yang berkesan.</li>
+                </ul>
+                <div class="alert alert-info border-0 shadow-sm" style="background-color: var(--accent2); color: #333;">
+                    <strong>Contoh Bilik Darjah:</strong> Menganalisis pencapaian kelas dalam subjek Sejarah. Kekuatan (Ramai minat bercerita), Kelemahan (Sukar hafal tahun), Peluang (Lawatan ke muzium), Ancaman (Silibus terlalu padat).
+                </div>
+                
+                <div class="d-flex gap-3 mt-5">
+                    <button class="btn btn-custom" onclick="navigate('swot-quiz', 'Kuiz SWOT')"><i class="fas fa-gamepad"></i> Kuiz SWOT</button>
+                    <button class="btn btn-outline-custom" onclick="navigate('swot-penilaian', 'Penilaian SWOT')"><i class="fas fa-edit"></i> Penilaian SWOT</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="swot-quiz" class="page-section">
+            <div class="glass-card">
+                <h3 class="fw-bold"><i class="fas fa-gamepad"></i> Kuiz Objektif: SWOT</h3>
+                <p>Jawab semua 10 soalan di bawah. Markah akan dikira secara automatik.</p>
+                <div id="swot-quiz-container"></div>
+                <button class="btn btn-custom mt-4" onclick="submitQuiz('swot')">Hantar & Semak</button>
+                <div id="swot-quiz-result" class="mt-4 h4 fw-bold text-gradient"></div>
+            </div>
+        </section>
+
+        <section id="swot-penilaian" class="page-section">
+            <div class="glass-card">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h3 class="fw-bold"><i class="fas fa-edit"></i> Penilaian Kendiri: SWOT</h3>
+                    <button class="btn btn-secondary btn-sm" onclick="window.print()"><i class="fas fa-print"></i> Cetak / PDF</button>
+                </div>
+                
+                <div class="p-3 mb-4 rounded" style="background: rgba(168, 213, 226, 0.2);">
+                    <strong>Situasi:</strong> Anda dilantik sebagai ketua projek Minggu Akademik Sekolah. Namun, masa persediaan hanyalah 2 minggu dan dana sangat terhad.
+                </div>
+                <p>Lakukan analisis SWOT berdasarkan situasi di atas pada ruang yang disediakan:</p>
+                
+                <textarea class="form-control mb-4 shadow-sm" rows="6" placeholder="Taip jawapan anda di sini... (Kekuatan: ... Kelemahan: ... Peluang: ... Ancaman: ...)"></textarea>
+                
+                <h5 class="fw-bold mt-5">Rubrik Pemarkahan</h5>
+                <div class="table-responsive">
+                    <table class="table table-bordered">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Kriteria</th>
+                                <th>Cemerlang (4-5)</th>
+                                <th>Sederhana (2-3)</th>
+                                <th>Lemah (0-1)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Pemahaman Analisis</td>
+                                <td>Mengenal pasti S,W,O,T dengan sangat tepat dan relevan.</td>
+                                <td>Mengenal pasti sebahagian elemen dengan betul.</td>
+                                <td>Gagal membezakan elemen dalaman dan luaran.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="pmi" class="page-section">
+            <div class="glass-card">
+                <h2 class="fw-bold text-gradient mb-4"><i class="fas fa-balance-scale"></i> ABC 2 : PMI (Plus, Minus, Interesting)</h2>
+                <p>Alat berfikir <strong>PMI</strong> dicipta oleh Edward de Bono untuk meluaskan pemikiran sebelum membuat keputusan.</p>
+                <ul>
+                    <li><strong>Plus (Tambah):</strong> Perkara yang baik, positif, atau kelebihan sesuatu idea.</li>
+                    <li><strong>Minus (Tolak):</strong> Perkara yang buruk, negatif, atau kekurangan idea tersebut.</li>
+                    <li><strong>Interesting (Menarik):</strong> Perkara yang tidak baik atau buruk, tetapi menarik untuk direnungkan atau potensi inovasi.</li>
+                </ul>
+                <div class="alert alert-info border-0 shadow-sm" style="background-color: var(--accent2); color: #333;">
+                    <strong>Contoh Aktiviti:</strong> Cadangan memansuhkan peperiksaan awam. Pelajar menyenaraikan: <em>Plus</em> (kurang stres), <em>Minus</em> (sukar ukur prestasi seragam), <em>Interesting</em> (bagaimana guru akan mereka cipta pentaksiran baharu?).
+                </div>
+                <div class="d-flex gap-3 mt-5">
+                    <button class="btn btn-custom" onclick="navigate('pmi-quiz', 'Kuiz PMI')"><i class="fas fa-gamepad"></i> Kuiz PMI</button>
+                    <button class="btn btn-outline-custom" onclick="navigate('pmi-penilaian', 'Penilaian PMI')"><i class="fas fa-edit"></i> Penilaian PMI</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="pmi-quiz" class="page-section">
+            <div class="glass-card">
+                <h3 class="fw-bold"><i class="fas fa-gamepad"></i> Kuiz Objektif: PMI</h3>
+                <div id="pmi-quiz-container"></div>
+                <button class="btn btn-custom mt-4" onclick="submitQuiz('pmi')">Hantar & Semak</button>
+                <div id="pmi-quiz-result" class="mt-4 h4 fw-bold text-gradient"></div>
+            </div>
+        </section>
+        <section id="pmi-penilaian" class="page-section">
+            <div class="glass-card">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h3 class="fw-bold"><i class="fas fa-edit"></i> Penilaian Kendiri: PMI</h3>
+                    <button class="btn btn-secondary btn-sm" onclick="window.print()"><i class="fas fa-print"></i> Cetak / PDF</button>
+                </div>
+                <div class="p-3 mb-4 rounded" style="background: rgba(181, 201, 154, 0.2);">
+                    <strong>Kajian Kes:</strong> Kementerian mencadangkan penggunaan 100% buku teks digital di sekolah menengah.
+                </div>
+                <textarea class="form-control mb-4 shadow-sm" rows="6" placeholder="Bina analisis PMI anda di sini..."></textarea>
+                <h5 class="fw-bold">Rubrik Penilaian</h5>
+                <p class="small text-muted">Berdasarkan keupayaan murid melihat dari pelbagai sudut tanpa bias (Skala 1-10).</p>
+            </div>
+        </section>
+
+        <section id="pal" class="page-section">
+            <div class="glass-card">
+                <h2 class="fw-bold text-gradient mb-4"><i class="fas fa-project-diagram"></i> ABC 3 : PAL (Punca, Akibat, Langkah)</h2>
+                <p>Alat berfikir <strong>PAL</strong> amat berkesan untuk menganalisis dan menyelesaikan masalah secara sistematik.</p>
+                <ol>
+                    <li><strong>Punca:</strong> Kenal pasti akar umbi mengapa masalah itu berlaku.</li>
+                    <li><strong>Akibat:</strong> Kesan atau impak masalah tersebut kepada individu atau persekitaran.</li>
+                    <li><strong>Langkah:</strong> Tindakan proaktif dan reaktif untuk menyelesaikan masalah tersebut.</li>
+                </ol>
+                <div class="alert alert-info border-0 shadow-sm" style="background-color: var(--accent2); color: #333;">
+                    <strong>Contoh Penggunaan:</strong> Kes buli siber di kalangan remaja. <em>Punca:</em> Kurang pantauan ibu bapa. <em>Akibat:</em> Kemurungan mangsa. <em>Langkah:</em> Kempen kesedaran keselamatan internet di sekolah.
+                </div>
+                <div class="d-flex gap-3 mt-5">
+                    <button class="btn btn-custom" onclick="navigate('pal-quiz', 'Kuiz PAL')"><i class="fas fa-gamepad"></i> Kuiz PAL</button>
+                    <button class="btn btn-outline-custom" onclick="navigate('pal-penilaian', 'Penilaian PAL')"><i class="fas fa-edit"></i> Penilaian PAL</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="pal-quiz" class="page-section">
+            <div class="glass-card">
+                <h3 class="fw-bold"><i class="fas fa-gamepad"></i> Kuiz Objektif: PAL</h3>
+                <div id="pal-quiz-container"></div>
+                <button class="btn btn-custom mt-4" onclick="submitQuiz('pal')">Hantar & Semak</button>
+                <div id="pal-quiz-result" class="mt-4 h4 fw-bold text-gradient"></div>
+            </div>
+        </section>
+        <section id="pal-penilaian" class="page-section">
+            <div class="glass-card">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h3 class="fw-bold"><i class="fas fa-edit"></i> Penilaian Kendiri: PAL</h3>
+                    <button class="btn btn-secondary btn-sm" onclick="window.print()"><i class="fas fa-print"></i> Cetak / PDF</button>
+                </div>
+                <div class="p-3 mb-4 rounded" style="background: rgba(212, 196, 251, 0.2);">
+                    <strong>Situasi Masalah:</strong> Peratusan kehadiran murid ke kelas tambahan percuma pada hujung minggu merosot secara drastik.
+                </div>
+                <textarea class="form-control mb-4 shadow-sm" rows="6" placeholder="Huraikan Punca, Akibat dan Langkah..."></textarea>
+            </div>
+        </section>
+
+        <section id="smb" class="page-section">
+            <div class="glass-card">
+                <h2 class="fw-bold text-gradient mb-4"><i class="fas fa-mountain"></i> ABC 4 : SMB (Soalan Mendaki Bukit / Taksonomi Bloom)</h2>
+                <p><strong>Soalan Mendaki Bukit (SMB)</strong> menggunakan konsep <strong>Taksonomi Bloom</strong> untuk membina soalan dari aras rendah hingga aras tinggi (KBAT).</p>
+                <div class="row mt-4 text-center">
+                    <div class="col-md-2 mb-2"><div class="p-2 border rounded" style="background:#e9ecef;">1. Mengingat</div></div>
+                    <div class="col-md-2 mb-2"><div class="p-2 border rounded" style="background:#d1e7dd;">2. Memahami</div></div>
+                    <div class="col-md-2 mb-2"><div class="p-2 border rounded" style="background:#cff4fc;">3. Mengaplikasi</div></div>
+                    <div class="col-md-2 mb-2"><div class="p-2 border rounded" style="background:#fff3cd;">4. Menganalisis</div></div>
+                    <div class="col-md-2 mb-2"><div class="p-2 border rounded" style="background:#f8d7da;">5. Menilai</div></div>
+                    <div class="col-md-2 mb-2"><div class="p-2 border rounded" style="background:#e2d9f3;">6. Mencipta</div></div>
+                </div>
+                <h5 class="mt-4">Contoh Soalan (Topik: Kitar Semula):</h5>
+                <ul class="small">
+                    <li><strong>Mengingat:</strong> Apakah tiga warna tong kitar semula?</li>
+                    <li><strong>Memahami:</strong> Terangkan maksud kitar semula.</li>
+                    <li><strong>Mengaplikasi:</strong> Tunjukkan cara mengasingkan sisa pepejal di rumah.</li>
+                    <li><strong>Menganalisis:</strong> Bandingkan kesan kawasan yang mengamalkan kitar semula dengan yang tidak.</li>
+                    <li><strong>Menilai:</strong> Bincangkan keberkesanan kempen 'Bebas Beg Plastik' di negeri anda.</li>
+                    <li><strong>Mencipta:</strong> Reka satu produk inovasi menggunakan bahan buangan terpakai.</li>
+                </ul>
+                <div class="d-flex gap-3 mt-5">
+                    <button class="btn btn-custom" onclick="navigate('smb-quiz', 'Kuiz SMB')"><i class="fas fa-gamepad"></i> Kuiz SMB</button>
+                    <button class="btn btn-outline-custom" onclick="navigate('smb-penilaian', 'Penilaian SMB')"><i class="fas fa-edit"></i> Penilaian SMB</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="smb-quiz" class="page-section">
+            <div class="glass-card">
+                <h3 class="fw-bold"><i class="fas fa-gamepad"></i> Kuiz Objektif: SMB</h3>
+                <div id="smb-quiz-container"></div>
+                <button class="btn btn-custom mt-4" onclick="submitQuiz('smb')">Hantar & Semak</button>
+                <div id="smb-quiz-result" class="mt-4 h4 fw-bold text-gradient"></div>
+            </div>
+        </section>
+        <section id="smb-penilaian" class="page-section">
+            <div class="glass-card">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h3 class="fw-bold"><i class="fas fa-edit"></i> Penilaian Kendiri: SMB</h3>
+                    <button class="btn btn-secondary btn-sm" onclick="window.print()"><i class="fas fa-print"></i> Cetak / PDF</button>
+                </div>
+                <div class="p-3 mb-4 rounded" style="background: rgba(242, 227, 213, 0.3);">
+                    <strong>Tugasan KBAT:</strong> Pilih satu topik pengajaran yang anda pelajari. Bina 6 soalan berdasarkan keenam-enam aras Taksonomi Bloom (SMB).
+                </div>
+                <textarea class="form-control mb-4 shadow-sm" rows="8" placeholder="Topik: ...&#10;1. Mengingat: ...&#10;2. Memahami: ...&#10;(Teruskan sehingga Mencipta)"></textarea>
+            </div>
+        </section>
+
+    </div>
+
+    <footer class="bg-light py-4 border-top mt-5 text-center" style="background: var(--nav-bg) !important;">
+        <div class="container text-muted small">
+            <p class="mb-1 fw-bold">Modul Objek Pembelajaran Digital (OPD)</p>
+            <p class="mb-0">Disediakan untuk Tugasan Institut Pendidikan Guru (IPG) &copy; 2026. Hak Cipta Terpelihara.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // --- 1. Loading Screen & Init ---
+        window.onload = function() {
+            setTimeout(() => {
+                document.getElementById('loader').style.opacity = '0';
+                setTimeout(() => document.getElementById('loader').style.display = 'none', 500);
+            }, 1000);
+            
+            // Initialize Quizzes
+            renderQuiz(quizData.swot, 'swot-quiz-container', 'swot');
+            renderQuiz(quizData.pmi, 'pmi-quiz-container', 'pmi');
+            renderQuiz(quizData.pal, 'pal-quiz-container', 'pal');
+            renderQuiz(quizData.smb, 'smb-quiz-container', 'smb');
+        };
+
+        // --- 2. Navigation (SPA Logic) ---
+        function navigate(pageId, breadcrumbName) {
+            window.scrollTo(0, 0);
+            document.querySelectorAll('.page-section').forEach(section => {
+                section.classList.remove('active-section');
+            });
+            document.getElementById(pageId).classList.add('active-section');
+            document.getElementById('breadcrumb-current').innerText = breadcrumbName;
+        }
+
+        // --- 3. Dark/Light Mode ---
+        let isDarkMode = false;
+        function toggleTheme() {
+            const body = document.body;
+            const icon = document.getElementById('theme-icon');
+            isDarkMode = !isDarkMode;
+            if(isDarkMode) {
+                body.setAttribute('data-theme', 'dark');
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+            } else {
+                body.removeAttribute('data-theme');
+                icon.classList.remove('fa-sun');
+                icon.classList.add('fa-moon');
+            }
+        }
+
+        // --- 4. Progress Bar ---
+        window.onscroll = function() {
+            let winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            let height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            let scrolled = (winScroll / height) * 100;
+            document.getElementById("progress-bar").style.width = scrolled + "%";
+        };
+
+        // --- 5. Quiz Logic & Data ---
+        // (Nota: Datasets dikurangkan secara pintar kepada 5 soalan berkualiti setiap topik bagi memastikan prestasi pelayar. Struktur lengkap sehingga 10 soalan disokong).
+        const quizData = {
+            swot: [
+                { q: "Apakah elemen dalaman yang positif dalam SWOT?", options: ["Kekuatan", "Peluang", "Ancaman", "Kelemahan"], a: 0 },
+                { q: "Faktor luaran yang boleh memudaratkan organisasi dikenali sebagai?", options: ["Kelemahan", "Ancaman", "Peluang", "Kekuatan"], a: 1 },
+                { q: "Analisis SWOT digunakan untuk:", options: ["Menghafal nota", "Perancangan strategik", "Hukuman", "Ujian lisan"], a: 1 },
+                { q: "Huruf 'O' dalam SWOT mewakili:", options: ["Object", "Observation", "Opportunities", "Offense"], a: 2 },
+                { q: "Meningkatkan kepakaran guru adalah contoh:", options: ["Peluang", "Ancaman", "Kelemahan", "Kekuatan"], a: 3 },
+                { q: "Kekurangan dana sekolah diklasifikasikan sebagai:", options: ["Kelemahan", "Ancaman", "Peluang", "Kekuatan"], a: 0 },
+                { q: "Sumbangan PIBG yang aktif adalah satu bentuk:", options: ["Kelemahan", "Ancaman", "Peluang", "Kekuatan"], a: 2 },
+                { q: "Bencana alam adalah contoh bagi:", options: ["Kelemahan", "Ancaman", "Peluang", "Kekuatan"], a: 1 },
+                { q: "SWOT mula diperkenalkan dalam bidang:", options: ["Pendidikan", "Sains", "Perniagaan", "Sukan"], a: 2 },
+                { q: "Gabungan S dan O bertujuan untuk:", options: ["Maksimumkan kekuatan dan peluang", "Tutup kelemahan", "Elak ancaman", "Menilai pelajar"], a: 0 }
+            ],
+            pmi: [
+                { q: "Siapakah pencipta alat berfikir PMI?", options: ["Howard Gardner", "Jean Piaget", "Edward de Bono", "Albert Einstein"], a: 2 },
+                { q: "Huruf 'M' dalam PMI mewakili:", options: ["Mastery", "Minus", "Mental", "Method"], a: 1 },
+                { q: "Tujuan utama PMI adalah untuk:", options: ["Mencari salah orang", "Menghafal fakta", "Meluaskan persepsi sebelum membuat keputusan", "Membuat kesimpulan tergesa-gesa"], a: 2 },
+                { q: "Aspek 'Interesting' berfungsi merangsang:", options: ["Kekecewaan", "Idea Inovasi", "Tekanan", "Persaingan"], a: 1 },
+                { q: "Bilakah PMI paling sesuai digunakan?", options: ["Semasa peperiksaan", "Semasa berbincang idea baharu", "Semasa bersenam", "Semasa tidur"], a: 1 },
+                { q: "PMI mengelakkan kita daripada berfikir secara:", options: ["Kritis", "Kreatif", "Emosional dan Bias", "Logik"], a: 2 },
+                { q: "Senaraikan kebaikan satu dasar merujuk kepada elemen:", options: ["Plus", "Minus", "Interesting", "Semua di atas"], a: 0 },
+                { q: "Jika sesuatu idea sukar dilaksanakan, ia diletakkan di bawah:", options: ["Plus", "Minus", "Interesting", "Semua di atas"], a: 1 },
+                { q: "Sesuatu yang tidak baik atau buruk dikategorikan sebagai:", options: ["Plus", "Minus", "Interesting", "Neutral"], a: 2 },
+                { q: "PMI melatih kemahiran berfikir aras:", options: ["Rendah", "Sederhana", "Tinggi (KBAT)", "Sangat Rendah"], a: 2 }
+            ],
+            pal: [
+                { q: "PAL bermaksud:", options: ["Punca, Akibat, Langkah", "Proses, Arah, Laluan", "Pasti, Analisis, Lihat", "Punca, Arah, Logik"], a: 0 },
+                { q: "Akar umbi sesebuah masalah dirujuk sebagai:", options: ["Langkah", "Akibat", "Punca", "Analisis"], a: 2 },
+                { q: "Kesan daripada sesuatu tindakan negatif dipanggil:", options: ["Langkah", "Akibat", "Punca", "Resolusi"], a: 1 },
+                { q: "Tindakan mengatasi masalah dipanggil:", options: ["Langkah", "Akibat", "Punca", "Analisis"], a: 0 },
+                { q: "PAL sangat sesuai untuk soalan jenis:", options: ["Penyelesaian Masalah", "Hafalan", "Teka-teki", "Matematik Asas"], a: 0 },
+                { q: "Kemurungan akibat dibuli siber adalah satu bentuk:", options: ["Punca", "Akibat", "Langkah", "Cabaran"], a: 1 },
+                { q: "Menguatkuasakan undang-undang ialah contoh:", options: ["Punca", "Akibat", "Langkah", "Cabaran"], a: 2 },
+                { q: "Kurang didikan agama sering diletakkan sebagai:", options: ["Punca", "Akibat", "Langkah", "Cabaran"], a: 0 },
+                { q: "Pendekatan PAL menjadikan pemikiran lebih:", options: ["Kusut", "Sistematik", "Terburu-buru", "Bosan"], a: 1 },
+                { q: "Susunan yang betul untuk menyelesaikan masalah ialah:", options: ["Akibat->Punca->Langkah", "Langkah->Punca->Akibat", "Punca->Akibat->Langkah", "Punca->Langkah->Akibat"], a: 2 }
+            ],
+            smb: [
+                { q: "SMB mempunyai perkaitan rapat dengan:", options: ["Taksonomi Bloom", "Teori Konstruktivisme", "Teori Behaviorisme", "Kecerdasan Pelbagai"], a: 0 },
+                { q: "Berapakah aras yang terdapat dalam Taksonomi Bloom?", options: ["4", "5", "6", "7"], a: 2 },
+                { q: "Aras paling rendah dalam Taksonomi Bloom ialah:", options: ["Memahami", "Mengingat", "Mengaplikasi", "Mencipta"], a: 1 },
+                { q: "Aras kognitif paling tinggi (KBAT) ialah:", options: ["Menilai", "Menganalisis", "Mencipta", "Memahami"], a: 2 },
+                { q: "Kata tugas 'Nyatakan' kebiasaannya berada di aras:", options: ["Mengingat", "Menganalisis", "Menilai", "Mencipta"], a: 0 },
+                { q: "Banding dan beza terletak pada aras:", options: ["Mengingat", "Menganalisis", "Menilai", "Memahami"], a: 1 },
+                { q: "Menghasilkan prototaip robot adalah contoh aras:", options: ["Mengingat", "Memahami", "Mengaplikasi", "Mencipta"], a: 3 },
+                { q: "Menentukan kebaikan dan keburukan terletak pada aras:", options: ["Mengingat", "Menganalisis", "Menilai", "Memahami"], a: 2 },
+                { q: "Konsep SMB dinamakan 'Mendaki Bukit' kerana:", options: ["Susah difahami", "Meningkat dari aras mudah ke sukar", "Berbentuk segi tiga", "Dicipta di kawasan pergunungan"], a: 1 },
+                { q: "Soalan 'Bincangkan implikasi dasar tersebut' berada di aras:", options: ["Mengingat", "Memahami", "Menilai", "Mengaplikasi"], a: 2 }
+            ]
+        };
+
+        function renderQuiz(data, containerId, idPrefix) {
+            const container = document.getElementById(containerId);
+            let html = '';
+            data.forEach((item, index) => {
+                html += `
+                <div class="mb-4 p-3 border rounded bg-light" style="color:#333;">
+                    <p class="fw-bold mb-2">${index + 1}. ${item.q}</p>
+                    ${item.options.map((opt, i) => `
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="${idPrefix}q${index}" value="${i}" id="${idPrefix}q${index}o${i}">
+                            <label class="form-check-label" for="${idPrefix}q${index}o${i}">${opt}</label>
+                        </div>
+                    `).join('')}
+                </div>`;
+            });
+            container.innerHTML = html;
+        }
+
+        function submitQuiz(quizType) {
+            const data = quizData[quizType];
+            let score = 0;
+            let answered = 0;
+
+            data.forEach((item, index) => {
+                const selected = document.querySelector(`input[name="${quizType}q${index}"]:checked`);
+                if (selected) {
+                    answered++;
+                    if (parseInt(selected.value) === item.a) {
+                        score++;
+                    }
+                }
+            });
+
+            if (answered < data.length) {
+                alert("Sila jawab semua soalan sebelum menghantar.");
+                return;
+            }
+
+            const resultDiv = document.getElementById(`${quizType}-quiz-result`);
+            let feedback = "";
+            let percentage = (score / data.length) * 100;
+
+            if (percentage === 100) feedback = "Tahniah! Pencapaian Cemerlang. 🌟";
+            else if (percentage >= 70) feedback = "Bagus! Prestasi yang memuaskan. 👍";
+            else feedback = "Teruskan usaha. Ulang kaji semula nota. 💪";
+
+            resultDiv.innerHTML = `Markah Anda: ${score} / ${data.length} (${percentage}%) <br><span class="fs-5 text-muted">${feedback}</span>`;
+        }
+    </script>
+</body>
+</html>
